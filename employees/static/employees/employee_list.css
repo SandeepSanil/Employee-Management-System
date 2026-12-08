@@ -1,0 +1,57 @@
+.employee-directory-page .department-top-links .top-link-active { color: #536cda; }
+.employee-directory-page .department-top-links .top-link-active::after { background: #5973e6; }
+.employee-directory-content .department-hero { margin-bottom: 18px; }
+.directory-card { overflow: hidden; border: 1px solid #e8edf3; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(33,50,82,.025); }
+.server-filter-form { padding: 18px 19px 14px; border-bottom: 1px solid #eef1f5; }
+.server-filter-fields { display: grid; grid-template-columns: minmax(200px, 1.5fr) repeat(2, minmax(135px, .8fr)) auto; align-items: end; gap: 11px; }
+.server-filter-field { display: grid; min-width: 0; gap: 6px; }
+.server-filter-field label { color: #68758a; font-size: 10px; font-weight: 600; }
+.server-filter-field input, .server-filter-field select { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #e3e8ef; border-radius: 7px; outline: 0; background: #fff; color: #536078; font-size: 10px; }
+.server-filter-field input:focus, .server-filter-field select:focus { border-color: #9aabf3; box-shadow: 0 0 0 3px rgba(66,99,235,.08); }
+.server-filter-field input::placeholder { color: #a4adba; }
+.filter-submit { min-height: 36px; padding: 0 13px; font-size: 10px; cursor: pointer; }
+.filter-error { color: #bd5c56; font-size: 9px; }
+.clear-filters { display: inline-block; margin-top: 11px; color: #7080c5; font-size: 10px; }
+.clear-filters:hover { color: #4263eb; }
+.directory-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 19px 13px; }
+.directory-heading-actions { display: flex; align-items: center; gap: 10px; }
+.export-link { display: inline-flex; min-height: 31px; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 1px solid #e1e6ef; border-radius: 6px; background: #fff; color: #64728a; font-size: 9px; font-weight: 600; white-space: nowrap; }
+.export-link:hover { border-color: #cbd4e4; background: #f8f9fc; color: #4157ba; }
+.export-link svg { width: 14px; height: 14px; }
+.directory-results-heading h2 { margin: 0 0 5px; color: #38465e; font-family: "Segoe UI Variable", "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; }
+.directory-results-heading p { margin: 0; color: #929cad; font-size: 10px; }
+.employee-directory-table { min-width: 760px; }
+.employee-directory-table th:first-child, .employee-directory-table td:first-child { padding-left: 19px; }
+.employee-directory-table .salary-employee { min-width: 180px; }
+.directory-employee-copy { display: grid; min-width: 0; gap: 3px; }
+.directory-employee-copy strong { color: #45536b; font-size: 10px; font-weight: 600; }
+.directory-employee-copy small { color: #9ca6b3; font-size: 9px; }
+.directory-employee-copy a { color: inherit; }
+.directory-employee-copy a:hover { color: #4964d5; }
+.profile-view-link { color: #6578cb; font-size: 9px; font-weight: 600; }
+.profile-view-link:hover { color: #354fb9; }
+.staff-edit-label { background: #edf2ff; color: #586fc8; }
+.pagination { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 13px 18px; border-top: 1px solid #eef1f5; }
+.pagination-link { display: inline-flex; min-height: 30px; align-items: center; justify-content: center; padding: 0 10px; border: 1px solid #e3e8ef; border-radius: 6px; color: #64728a; font-size: 9px; }
+a.pagination-link:hover { border-color: #cbd4e4; background: #f8f9fc; color: #4157ba; }
+.pagination-link.is-disabled { color: #b0b8c3; }
+.pagination-current { color: #8c97a8; font-size: 9px; }
+.employee-directory-content > .department-footer { padding-top: 19px; }
+
+@media (max-width: 760px) {
+    .server-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search-filter-field { grid-column: 1 / -1; }
+    .filter-submit { align-self: end; }
+    .server-filter-form { padding-right: 14px; padding-left: 14px; }
+    .directory-results-heading { align-items: flex-start; padding-right: 14px; padding-left: 14px; }
+    .directory-heading-actions { align-items: flex-end; flex-direction: column-reverse; gap: 6px; }
+}
+
+@media (max-width: 430px) {
+    .employee-directory-content .department-hero { align-items: flex-start; }
+    .server-filter-fields { grid-template-columns: 1fr; }
+    .search-filter-field { grid-column: auto; }
+    .filter-submit { width: 100%; }
+    .pagination { justify-content: space-between; gap: 6px; padding-right: 10px; padding-left: 10px; }
+    .pagination-link { padding: 0 7px; }
+}

@@ -1,0 +1,124 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>{{ employee.employee_name }} | Employee profile</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/department.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/employee_profile.css' %}">
+</head>
+<body>
+    <main class="department-page profile-page">
+        <header class="department-topbar">
+            <a class="brand department-brand" href="{% url 'employees:dashboard' %}" aria-label="Employee Management System dashboard">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+                </span>
+                <span class="brand-name">Employee Management <span>System</span></span>
+            </a>
+            <div class="department-top-links">
+                <a href="{% url 'employees:dashboard' %}">Dashboard</a>
+                <a href="{% url 'employees:department-list' %}">Departments</a>
+                <a href="{% url 'employees:salary-report' %}">Compensation</a>
+                <a href="{% url 'employees:reports' %}">Reports</a>
+                <a class="back-link" href="{% url 'employees:employee-list' %}">Back to employees</a>
+                {% include "employees/_auth_actions.html" %}
+            </div>
+        </header>
+
+        <div class="department-content profile-content">
+            {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="profile-breadcrumb">
+                <a href="{% url 'employees:employee-list' %}">Employees</a>
+                <span>/</span>
+                <strong>{{ employee.employee_name }}</strong>
+            </div>
+
+            <section class="profile-hero">
+                <span class="avatar profile-avatar">{{ employee.employee_name|slice:":1"|upper }}</span>
+                <div class="profile-identity">
+                    <p class="eyebrow">EMPLOYEE PROFILE · ID #{{ employee.employee_id }}</p>
+                    <h1>{{ employee.employee_name }}</h1>
+                    <p>{{ employee.job_title|default:"Role not specified" }}<span>·</span>{{ employee.department.department_name|default:"Unassigned" }}</p>
+                </div>
+                <div class="profile-status">
+                    {% if employee.employee_status|lower == "active" %}
+                    <span class="status-pill status-active"><span></span>Active</span>
+                    {% elif employee.employee_status|lower == "inactive" %}
+                    <span class="status-pill status-inactive"><span></span>Inactive</span>
+                    {% else %}
+                    <span class="status-pill status-unknown"><span></span>{{ employee.employee_status|default:"Unknown" }}</span>
+                    {% endif %}
+                    <small>Employment status</small>
+                </div>
+            </section>
+
+            {% if request.user.is_staff %}
+            <nav class="profile-actions" aria-label="Employee actions">
+                <a class="secondary-button" href="{% url 'employees:employee-edit' employee.employee_id %}">Edit details</a>
+                <a class="primary-button" href="{% url 'employees:employee-salary-update' employee.employee_id %}">Update salary</a>
+                <a class="profile-delete-link" href="{% url 'employees:employee-delete' employee.employee_id %}">Delete employee</a>
+            </nav>
+            {% endif %}
+
+            <div class="profile-grid">
+                <section class="profile-panel" aria-labelledby="personal-details-heading">
+                    <div class="profile-panel-heading">
+                        <span class="profile-panel-icon icon-blue">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
+                        <div><p class="eyebrow">EMPLOYEE INFORMATION</p><h2 id="personal-details-heading">Personal details</h2></div>
+                    </div>
+                    <dl class="profile-details">
+                        <div class="detail-item"><dt>Full name</dt><dd>{{ employee.employee_name }}</dd></div>
+                        <div class="detail-item"><dt>Employee ID</dt><dd>#{{ employee.employee_id }}</dd></div>
+                        <div class="detail-item"><dt>Email address</dt><dd>{{ employee.email|default:"Not provided" }}</dd></div>
+                        <div class="detail-item"><dt>Phone number</dt><dd>{{ employee.phone|default:"Not provided" }}</dd></div>
+                        <div class="detail-item"><dt>Gender</dt><dd>{{ employee.gender|default:"Not provided" }}</dd></div>
+                        <div class="detail-item"><dt>Job title</dt><dd>{{ employee.job_title|default:"Not specified" }}</dd></div>
+                        <div class="detail-item"><dt>Department</dt><dd>{{ employee.department.department_name|default:"Unassigned" }}</dd></div>
+                        <div class="detail-item"><dt>Hire date</dt><dd>{% if employee.hire_date %}{{ employee.hire_date|date:"F j, Y" }}{% else %}Not recorded{% endif %}</dd></div>
+                    </dl>
+                </section>
+
+                <aside class="profile-side-column">
+                    <section class="profile-panel salary-profile-panel" aria-labelledby="salary-heading">
+                        <div class="profile-panel-heading">
+                            <span class="profile-panel-icon icon-green">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-15H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </span>
+                            <div><p class="eyebrow">COMPENSATION</p><h2 id="salary-heading">Salary</h2></div>
+                        </div>
+                        <strong class="profile-salary">{% if employee.salary is not None %}{{ employee.salary|floatformat:2 }}{% else %}Not recorded{% endif %}</strong>
+                        <p>As recorded in the employee database</p>
+                    </section>
+
+                    <section class="profile-note">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+                        {% if request.user.is_staff %}
+                        <p>Staff can edit employee details and salary. Deletion requires confirmation.</p>
+                        {% else %}
+                        <p>This profile is view-only. Contact an administrator to request changes.</p>
+                        {% endif %}
+                    </section>
+                </aside>
+            </div>
+
+            <footer class="department-footer">
+                <span>Employee Management System</span>
+                <a href="{% url 'employees:employee-list' %}">Return to employee directory</a>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>

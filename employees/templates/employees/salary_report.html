@@ -1,0 +1,168 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Salary report | Employee Management System</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/department.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/salary.css' %}">
+</head>
+<body>
+    <main class="department-page salary-page">
+        <header class="department-topbar">
+            <a class="brand department-brand" href="{% url 'employees:dashboard' %}" aria-label="Employee Management System dashboard">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+                </span>
+                <span class="brand-name">Employee Management <span>System</span></span>
+            </a>
+            <div class="department-top-links">
+                <a href="{% url 'employees:dashboard' %}">Dashboard</a>
+                <a href="{% url 'employees:department-list' %}">Departments</a>
+                <a class="top-link-active" href="{% url 'employees:salary-report' %}">Compensation</a>
+                <a href="{% url 'employees:reports' %}">Reports</a>
+                <a class="back-link" href="{% url 'employees:dashboard' %}">Back to overview</a>
+                {% include "employees/_auth_actions.html" %}
+            </div>
+        </header>
+
+        <div class="department-content salary-content">
+            <section class="department-hero">
+                <div>
+                    <p class="eyebrow">COMPENSATION</p>
+                    <h1>Salary report</h1>
+                    <p class="welcome-copy">Review salary summaries. Individual salary changes are restricted to staff.</p>
+                </div>
+                <a class="export-link" href="{% url 'employees:salary-csv' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg>
+                    Export CSV
+                </a>
+            </section>
+
+            <section class="salary-stat-grid" aria-label="Salary summary">
+                <article class="salary-stat">
+                    <span class="salary-stat-label">Average salary</span>
+                    <strong>{% if salary_summary.average_salary is not None %}{{ salary_summary.average_salary|floatformat:2 }}{% else %}No data{% endif %}</strong>
+                    <small>Across {{ salary_summary.salary_count }} recorded salaries</small>
+                </article>
+                <article class="salary-stat">
+                    <span class="salary-stat-label">Highest salary</span>
+                    <strong>{% if salary_summary.highest_salary is not None %}{{ salary_summary.highest_salary|floatformat:2 }}{% else %}No data{% endif %}</strong>
+                    <small>Highest recorded amount</small>
+                </article>
+                <article class="salary-stat">
+                    <span class="salary-stat-label">Lowest salary</span>
+                    <strong>{% if salary_summary.lowest_salary is not None %}{{ salary_summary.lowest_salary|floatformat:2 }}{% else %}No data{% endif %}</strong>
+                    <small>Lowest recorded amount</small>
+                </article>
+            </section>
+
+            <section class="salary-report-panel" aria-labelledby="department-salary-title">
+                <div class="salary-panel-heading">
+                    <div>
+                        <p class="eyebrow">TEAM BREAKDOWN</p>
+                        <h2 id="department-salary-title">Department salary summary</h2>
+                    </div>
+                    <span class="readonly-label">READ ONLY</span>
+                </div>
+                <div class="salary-table-wrap">
+                    <table class="salary-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">DEPARTMENT</th>
+                                <th scope="col">EMPLOYEES</th>
+                                <th scope="col">SALARIES</th>
+                                <th scope="col">AVERAGE</th>
+                                <th scope="col">LOWEST</th>
+                                <th scope="col">HIGHEST</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for department in departments %}
+                            <tr>
+                                <td><span class="salary-dept-name"><span class="department-dot"></span>{{ department.department_name }}</span></td>
+                                <td>{{ department.employee_count }}</td>
+                                <td>{{ department.salary_count }}</td>
+                                <td class="salary-emphasis">{% if department.average_salary is not None %}{{ department.average_salary|floatformat:2 }}{% else %}<span class="muted">No data</span>{% endif %}</td>
+                                <td>{% if department.lowest_salary is not None %}{{ department.lowest_salary|floatformat:2 }}{% else %}<span class="muted">-</span>{% endif %}</td>
+                                <td>{% if department.highest_salary is not None %}{{ department.highest_salary|floatformat:2 }}{% else %}<span class="muted">-</span>{% endif %}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="salary-empty" colspan="6">No departments are available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="salary-report-panel employee-salary-panel" aria-labelledby="employee-salary-title">
+                <div class="salary-panel-heading">
+                    <div>
+                        <p class="eyebrow">EMPLOYEE RECORDS</p>
+                        <h2 id="employee-salary-title">Individual salaries</h2>
+                    </div>
+                    <div class="salary-panel-meta">
+                        {% if request.user.is_staff %}
+                        <span class="readonly-label staff-edit-label">STAFF EDITS</span>
+                        {% else %}
+                        <span class="readonly-label">READ ONLY</span>
+                        {% endif %}
+                        <span class="salary-record-count">{{ employee_salary_count }} employees</span>
+                    </div>
+                </div>
+                <div class="salary-table-wrap">
+                    <table class="salary-table employee-salary-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">EMPLOYEE</th>
+                                <th scope="col">DEPARTMENT</th>
+                                <th scope="col">JOB TITLE</th>
+                                <th scope="col">STATUS</th>
+                                <th scope="col">SALARY</th>
+                                {% if request.user.is_staff %}<th scope="col">ACTIONS</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in salary_records %}
+                            <tr>
+                                <td>
+                                    <div class="salary-employee">
+                                        <span class="avatar salary-avatar">{{ employee.employee_name|slice:":1"|upper }}</span>
+                                        <strong><a href="{% url 'employees:employee-profile' employee.employee_id %}">{{ employee.employee_name }}</a></strong>
+                                    </div>
+                                </td>
+                                <td>{{ employee.department.department_name|default:"Unassigned" }}</td>
+                                <td>{{ employee.job_title|default:"Not specified" }}</td>
+                                <td>
+                                    {% if employee.employee_status|lower == "active" %}
+                                    <span class="status-pill status-active"><span></span>Active</span>
+                                    {% elif employee.employee_status|lower == "inactive" %}
+                                    <span class="status-pill status-inactive"><span></span>Inactive</span>
+                                    {% else %}
+                                    <span class="status-pill status-unknown"><span></span>{{ employee.employee_status|default:"Unknown" }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="salary-emphasis">{% if employee.salary is not None %}{{ employee.salary|floatformat:2 }}{% else %}<span class="muted">Not recorded</span>{% endif %}</td>
+                                {% if request.user.is_staff %}
+                                <td><a class="salary-update-link" href="{% url 'employees:employee-salary-update' employee.employee_id %}">Update salary</a></td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr><td class="salary-empty" colspan="{% if request.user.is_staff %}6{% else %}5{% endif %}">No employee records are available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="department-footer">
+                <span>Employee Management System</span>
+                <span>Salary changes are restricted to staff.</span>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>

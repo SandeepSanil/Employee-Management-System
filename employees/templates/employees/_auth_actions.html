@@ -1,0 +1,8 @@
+<form class="auth-actions" method="post" action="{% url 'employees:logout' %}">
+    {% csrf_token %}
+    <span>Signed in as {{ request.user.get_username }}</span>
+    {% if request.user.is_staff %}
+    <a class="auth-admin-link" href="{% url 'admin:auth_user_changelist' %}">Manage accounts</a>
+    {% endif %}
+    <button type="submit">Sign out</button>
+</form>

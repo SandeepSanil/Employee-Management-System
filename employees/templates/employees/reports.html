@@ -1,0 +1,185 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Workforce reports | Employee Management System</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/department.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/salary.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/reports.css' %}">
+</head>
+<body>
+    <main class="department-page reports-page">
+        <header class="department-topbar">
+            <a class="brand department-brand" href="{% url 'employees:dashboard' %}" aria-label="Employee Management System dashboard">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+                </span>
+                <span class="brand-name">Employee Management <span>System</span></span>
+            </a>
+            <div class="department-top-links">
+                <a href="{% url 'employees:dashboard' %}">Dashboard</a>
+                <a href="{% url 'employees:department-list' %}">Departments</a>
+                <a href="{% url 'employees:salary-report' %}">Compensation</a>
+                <a class="top-link-active" href="{% url 'employees:reports' %}">Reports</a>
+                <a class="back-link" href="{% url 'employees:dashboard' %}">Back to overview</a>
+                {% include "employees/_auth_actions.html" %}
+            </div>
+        </header>
+
+        <div class="department-content report-content">
+            <section class="department-hero">
+                <div>
+                    <p class="eyebrow">PEOPLE ANALYTICS</p>
+                    <h1>Workforce reports</h1>
+                    <p class="welcome-copy">Department headcount and employee status, based on existing records.</p>
+                </div>
+            </section>
+
+            <section class="report-stat-grid" aria-label="Employment status totals">
+                <article class="report-stat">
+                    <span class="report-stat-icon report-icon-active">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                    </span>
+                    <span class="report-stat-copy"><small>Active employees</small><strong>{{ status_counts.active }}</strong></span>
+                    <span class="report-stat-note">Currently active</span>
+                </article>
+                <article class="report-stat">
+                    <span class="report-stat-icon report-icon-inactive">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+                    </span>
+                    <span class="report-stat-copy"><small>Inactive employees</small><strong>{{ status_counts.inactive }}</strong></span>
+                    <span class="report-stat-note">Currently inactive</span>
+                </article>
+                <article class="report-stat">
+                    <span class="report-stat-icon report-icon-other">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+                    </span>
+                    <span class="report-stat-copy"><small>Other status</small><strong>{{ unclassified_count }}</strong></span>
+                    <span class="report-stat-note">Review if needed</span>
+                </article>
+            </section>
+
+            <section class="salary-report-panel report-panel" aria-labelledby="department-count-title">
+                <div class="salary-panel-heading">
+                    <div>
+                        <p class="eyebrow">TEAM BREAKDOWN</p>
+                        <h2 id="department-count-title">Department employee count</h2>
+                    </div>
+                    <div class="directory-heading-actions">
+                        <a class="export-link" href="{% url 'employees:department-report-csv' %}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg>
+                            Export CSV
+                        </a>
+                        <span class="readonly-label">READ ONLY</span>
+                    </div>
+                </div>
+                <div class="salary-table-wrap">
+                    <table class="salary-table report-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">DEPARTMENT</th>
+                                <th scope="col">TOTAL</th>
+                                <th scope="col">ACTIVE</th>
+                                <th scope="col">INACTIVE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for department in departments %}
+                            <tr>
+                                <td><span class="salary-dept-name"><span class="department-dot"></span>{{ department.department_name }}</span></td>
+                                <td class="report-total">{{ department.employee_count }}</td>
+                                <td><span class="count-active">{{ department.active_count }}</span></td>
+                                <td><span class="count-inactive">{{ department.inactive_count }}</span></td>
+                            </tr>
+                            {% endfor %}
+                            {% if unassigned_counts.total %}
+                            <tr>
+                                <td><span class="salary-dept-name"><span class="department-dot unassigned-dot"></span>Unassigned</span></td>
+                                <td class="report-total">{{ unassigned_counts.total }}</td>
+                                <td><span class="count-active">{{ unassigned_counts.active }}</span></td>
+                                <td><span class="count-inactive">{{ unassigned_counts.inactive }}</span></td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="report-footnote">Employees without a department appear in the Unassigned row.</p>
+            </section>
+
+            <section class="status-report-grid" aria-label="Employee status reports">
+                <article class="salary-report-panel status-report-panel">
+                    <div class="salary-panel-heading">
+                        <div>
+                            <p class="eyebrow">EMPLOYEE STATUS</p>
+                            <h2>Active employees</h2>
+                        </div>
+                        <span class="status-report-count count-active">{{ status_counts.active }}</span>
+                    </div>
+                    <div class="status-employee-list">
+                        {% for employee in active_employees %}
+                        <div class="status-employee">
+                            <span class="avatar status-avatar">{{ employee.employee_name|slice:":1"|upper }}</span>
+                            <span class="status-employee-copy"><strong><a href="{% url 'employees:employee-profile' employee.employee_id %}">{{ employee.employee_name }}</a></strong><small>{{ employee.job_title|default:"Role not specified" }}</small></span>
+                            <span class="status-employee-department">{{ employee.department.department_name|default:"Unassigned" }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="status-empty">No active employees found.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="salary-report-panel status-report-panel">
+                    <div class="salary-panel-heading">
+                        <div>
+                            <p class="eyebrow">EMPLOYEE STATUS</p>
+                            <h2>Inactive employees</h2>
+                        </div>
+                        <span class="status-report-count count-inactive">{{ status_counts.inactive }}</span>
+                    </div>
+                    <div class="status-employee-list">
+                        {% for employee in inactive_employees %}
+                        <div class="status-employee">
+                            <span class="avatar status-avatar status-avatar-inactive">{{ employee.employee_name|slice:":1"|upper }}</span>
+                            <span class="status-employee-copy"><strong><a href="{% url 'employees:employee-profile' employee.employee_id %}">{{ employee.employee_name }}</a></strong><small>{{ employee.job_title|default:"Role not specified" }}</small></span>
+                            <span class="status-employee-department">{{ employee.department.department_name|default:"Unassigned" }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="status-empty">No inactive employees found.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+            </section>
+
+            {% if unclassified_count %}
+            <section class="salary-report-panel status-report-panel unclassified-panel" aria-labelledby="other-status-title">
+                <div class="salary-panel-heading">
+                    <div>
+                        <p class="eyebrow">REVIEW</p>
+                        <h2 id="other-status-title">Employees with other or missing statuses</h2>
+                    </div>
+                    <span class="status-report-count">{{ unclassified_count }}</span>
+                </div>
+                <div class="status-employee-list">
+                    {% for employee in unclassified_employees %}
+                    <div class="status-employee">
+                        <span class="avatar status-avatar status-avatar-other">{{ employee.employee_name|slice:":1"|upper }}</span>
+                        <span class="status-employee-copy"><strong><a href="{% url 'employees:employee-profile' employee.employee_id %}">{{ employee.employee_name }}</a></strong><small>{{ employee.job_title|default:"Role not specified" }}</small></span>
+                        <span class="status-employee-department">{{ employee.employee_status|default:"Missing status" }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <footer class="department-footer">
+                <span>Employee Management System</span>
+                <span>Reports are read-only in this stage.</span>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>

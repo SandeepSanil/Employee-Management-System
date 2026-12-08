@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Delete employee | Employee Management System</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/employee_form.css' %}">
+</head>
+<body>
+    <main class="form-page">
+        <header class="form-topbar">
+            <a class="brand form-brand" href="{% url 'employees:dashboard' %}">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+                </span>
+                <span class="brand-name">Employee Management <span>System</span></span>
+            </a>
+            <a class="back-link" href="{% url 'employees:employee-profile' employee.employee_id %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg>
+                Back to profile
+            </a>
+            {% include "employees/_auth_actions.html" %}
+        </header>
+
+        <div class="form-content">
+            <div class="form-intro">
+                <p class="eyebrow">EMPLOYEE DIRECTORY</p>
+                <h1>Delete employee</h1>
+                <p>Review the record below before confirming this permanent action.</p>
+            </div>
+
+            <section class="delete-confirm-card" aria-labelledby="delete-employee-name">
+                <span class="delete-warning-icon" aria-hidden="true">!</span>
+                <div class="delete-employee-summary">
+                    <p class="eyebrow">RECORD TO DELETE</p>
+                    <h2 id="delete-employee-name">{{ employee.employee_name }}</h2>
+                    <p>Employee ID #{{ employee.employee_id }} · {{ employee.department.department_name|default:"Unassigned" }}</p>
+                </div>
+                <p class="delete-warning-copy">Deleting this employee permanently removes the record from the existing database. This cannot be undone.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-actions">
+                        <a class="cancel-button" href="{% url 'employees:employee-profile' employee.employee_id %}">Cancel</a>
+                        <button class="danger-button" type="submit">Delete employee permanently</button>
+                    </div>
+                </form>
+            </section>
+
+            <p class="form-footer">Employee Management System <span>·</span> Staff-only action</p>
+        </div>
+    </main>
+</body>
+</html>

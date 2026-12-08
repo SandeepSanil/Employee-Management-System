@@ -1,0 +1,285 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>People overview | Employee Management System</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <script src="{% static 'employees/dashboard.js' %}" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{% url 'employees:dashboard' %}" aria-label="Employee Management System home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+                </span>
+                <span class="brand-name">Employee Management <span>System</span></span>
+            </a>
+
+            <div class="workspace-label">WORKSPACE</div>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a class="nav-link is-active" href="#overview" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+                    <span>Overview</span>
+                </a>
+                <a class="nav-link" href="{% url 'employees:employee-list' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Employees</span>
+                    <span class="nav-count">{{ total_employees }}</span>
+                </a>
+                <a class="nav-link" href="{% url 'employees:department-list' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></svg>
+                    <span>Departments</span>
+                </a>
+                <a class="nav-link" href="{% url 'employees:salary-report' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h3"/></svg>
+                    <span>Compensation</span>
+                </a>
+                <a class="nav-link" href="{% url 'employees:reports' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="help-card">
+                    <span class="help-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.8c-1.1 1.1-1.9 1.4-1.9 3M12 17.5v.1"/></svg>
+                    </span>
+                    <strong>Need a hand?</strong>
+                    <span>Your people hub, at a glance.</span>
+                </div>
+                <div class="sidebar-user">
+                    <span class="avatar avatar-sidebar">HR</span>
+                    <span class="user-copy"><strong>{{ request.user.get_username }}</strong><small>Signed in</small></span>
+                    <span class="user-menu" aria-hidden="true">···</span>
+                </div>
+            </div>
+        </aside>
+
+        <button class="sidebar-scrim" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+        <main class="main-content" id="overview">
+            <header class="topbar">
+                <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong>Overview</strong></div>
+                <div class="topbar-actions">
+                    <span class="today-label">{{ today|date:"D, M j, Y" }}</span>
+                    <button class="icon-button notification-button" type="button" aria-label="Notifications">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <span class="avatar avatar-top">HR</span>
+                    {% include "employees/_auth_actions.html" %}
+                </div>
+            </header>
+
+            <div class="page-content">
+                <section class="welcome-row">
+                    <div>
+                        <p class="eyebrow">PEOPLE OPERATIONS</p>
+                        <h1>Your people, <span>in focus.</span></h1>
+                        <p class="welcome-copy">A clear view of your team and how it's growing.</p>
+                    </div>
+                    <div class="welcome-actions">
+                        <a class="primary-button" href="{% url 'employees:employee-create' %}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+                            Add employee
+                        </a>
+                        <a class="secondary-button" href="{% url 'employees:employee-list' %}">View employees</a>
+                    </div>
+                </section>
+
+                {% if messages %}
+                <div class="messages" role="status">
+                    {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <section class="stats-grid" aria-label="Workforce statistics">
+                    <article class="stat-card">
+                        <div class="stat-heading"><span>Total employees</span><span class="stat-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+                        <div class="stat-value">{{ total_employees }}</div>
+                        <div class="stat-foot"><span class="status-dot dot-blue"></span> Across your organization</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-heading"><span>Departments</span><span class="stat-icon icon-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18"/></svg></span></div>
+                        <div class="stat-value">{{ total_departments }}</div>
+                        <div class="stat-foot"><span class="status-dot dot-violet"></span> Teams working together</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-heading"><span>Active employees</span><span class="stat-icon icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span></div>
+                        <div class="stat-value">{{ active_employees }}</div>
+                        <div class="stat-foot"><span class="status-dot dot-green"></span> Currently on your team</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-heading"><span>Inactive employees</span><span class="stat-icon icon-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg></span></div>
+                        <div class="stat-value">{{ inactive_employees }}</div>
+                        <div class="stat-foot"><span class="status-dot dot-amber"></span> Not currently active</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-heading"><span>Average salary</span><span class="stat-icon icon-cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-15H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
+                        <div class="stat-value stat-value-compact">{{ average_salary|floatformat:0|default:"—" }}</div>
+                        <div class="stat-foot"><span class="status-dot dot-cyan"></span> Across recorded salaries</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-heading"><span>Highest salary</span><span class="stat-icon icon-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span></div>
+                        <div class="stat-value stat-value-compact">{{ highest_salary|floatformat:0|default:"—" }}</div>
+                        <div class="stat-foot"><span class="status-dot dot-rose"></span> Highest recorded salary</div>
+                    </article>
+                </section>
+
+                <section class="content-panel recent-panel" aria-label="Recent employees">
+                    <div class="recent-heading">
+                        <div>
+                            <p class="eyebrow">JUST JOINED</p>
+                            <h2>Recent employees</h2>
+                            <p class="panel-description">The latest additions to your team.</p>
+                        </div>
+                        <a class="text-link" href="{% url 'employees:employee-list' %}">View directory <span aria-hidden="true">→</span></a>
+                    </div>
+                    <div class="recent-list">
+                        {% for employee in recent_employees %}
+                        <div class="recent-person">
+                            <span class="avatar employee-avatar">{{ employee.employee_name|slice:":1"|upper }}</span>
+                            <span class="recent-person-copy"><strong><a class="employee-name-link" href="{% url 'employees:employee-profile' employee.employee_id %}">{{ employee.employee_name }}</a></strong><small>{{ employee.department.department_name|default:"Unassigned" }}</small></span>
+                            <span class="recent-date">{% if employee.hire_date %}{{ employee.hire_date|date:"M j, Y" }}{% else %}Date not recorded{% endif %}</span>
+                        </div>
+                        {% empty %}
+                        <p class="empty-inline">New employees will appear here.</p>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="content-panel directory-panel" id="employees">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">YOUR TEAM</p>
+                            <h2>Employee directory <span class="heading-count">{{ total_employees }}</span></h2>
+                            <p class="panel-description">Browse and find people across your organization.</p>
+                        </div>
+                        <div class="directory-controls">
+                            <label class="search-box">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                                <input type="search" id="employee-search" placeholder="Search employees..." autocomplete="off" aria-label="Search employees">
+                                <kbd>/</kbd>
+                            </label>
+                            <label class="filter-select">
+                                <span class="visually-hidden">Filter by department</span>
+                                <select id="department-filter">
+                                    <option value="">All departments</option>
+                                    {% for department in departments %}
+                                    <option value="{{ department.department_name|lower }}">{{ department.department_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label class="filter-select">
+                                <span class="visually-hidden">Filter by status</span>
+                                <select id="status-filter">
+                                    <option value="">All statuses</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="employee-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">EMPLOYEE</th>
+                                    <th scope="col">DEPARTMENT</th>
+                                    <th scope="col">JOB TITLE</th>
+                                    <th scope="col">HIRE DATE</th>
+                                    <th scope="col">STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employee-table-body">
+                                {% for employee in employees %}
+                                <tr class="employee-row" data-search="{{ employee.employee_name|lower }} {{ employee.email|default:''|lower }} {{ employee.job_title|default:''|lower }}" data-department="{{ employee.department.department_name|default:''|lower }}" data-status="{{ employee.employee_status|default:''|lower }}">
+                                    <td>
+                                        <div class="employee-cell">
+                                            <span class="avatar employee-avatar">{{ employee.employee_name|slice:":1"|upper }}</span>
+                                            <span class="employee-identity"><strong><a class="employee-name-link" href="{% url 'employees:employee-profile' employee.employee_id %}">{{ employee.employee_name }}</a></strong><small>{{ employee.email|default:"No email provided" }}</small></span>
+                                        </div>
+                                    </td>
+                                    <td><span class="department-label"><span class="department-dot"></span>{{ employee.department.department_name|default:"Unassigned" }}</span></td>
+                                    <td class="job-title">{{ employee.job_title|default:"Not specified" }}</td>
+                                    <td class="hire-date">{% if employee.hire_date %}{{ employee.hire_date|date:"M j, Y" }}{% else %}<span class="muted">Not recorded</span>{% endif %}</td>
+                                    <td>
+                                        {% if employee.employee_status|lower == "active" %}
+                                        <span class="status-pill status-active"><span></span>Active</span>
+                                        {% elif employee.employee_status|lower == "inactive" %}
+                                        <span class="status-pill status-inactive"><span></span>Inactive</span>
+                                        {% else %}
+                                        <span class="status-pill status-unknown"><span></span>{{ employee.employee_status|default:"Unknown" }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td class="empty-state" colspan="5">No employee records are available yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="no-results" id="no-results" hidden>No employees match your search and filters.</div>
+                    </div>
+                    <div class="table-footer"><span id="visible-count">{{ total_employees }}</span> of {{ total_employees }} employees</div>
+                </section>
+
+                <section class="lower-grid">
+                    <article class="content-panel department-panel" id="departments">
+                        <div class="section-title-row">
+                            <div><p class="eyebrow">TEAM STRUCTURE</p><h2>Departments</h2></div>
+                            <a class="section-count" href="{% url 'employees:department-list' %}">{{ total_departments }} teams · View all</a>
+                        </div>
+                        <div class="department-list">
+                            {% for department in departments %}
+                            <div class="department-row">
+                                <span class="department-symbol">{{ department.department_name|slice:":1"|upper }}</span>
+                                <span class="department-copy"><strong>{{ department.department_name }}</strong><small>{{ department.location|default:"Location not set" }}</small></span>
+                                <span class="department-members">{{ department.employee_count }} <small>{% if department.employee_count == 1 %}person{% else %}people{% endif %}</small></span>
+                            </div>
+                            {% empty %}
+                            <p class="empty-inline">No departments are available yet.</p>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    <article class="content-panel compensation-panel" id="compensation">
+                        <div class="section-title-row">
+                            <div><p class="eyebrow">COMPENSATION</p><h2>Salary overview</h2></div>
+                            <a class="section-count" href="{% url 'employees:salary-report' %}">Detailed report</a>
+                        </div>
+                        <div class="salary-highlight">
+                            <span>Organization average</span>
+                            <strong>{{ average_salary|floatformat:0|default:"—" }}</strong>
+                            <small>Based on recorded employee salaries</small>
+                        </div>
+                        <div class="salary-departments" id="reports">
+                            {% for department in departments %}
+                            <div class="salary-department-row">
+                                <span>{{ department.department_name }}</span>
+                                <strong>{% if department.average_salary %}{{ department.average_salary|floatformat:0 }}{% else %}<span class="muted">No salary data</span>{% endif %}</strong>
+                            </div>
+                            {% empty %}
+                            <p class="empty-inline">Department salary data will appear here.</p>
+                            {% endfor %}
+                        </div>
+                        <p class="salary-footnote">Department averages use salaries currently recorded in the database.</p>
+                    </article>
+                </section>
+
+                <footer class="page-footer"><span>Employee Management System</span><span>Workforce overview · {{ today|date:"Y" }}</span></footer>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

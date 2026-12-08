@@ -1,0 +1,78 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Update salary | Employee Management System</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/employee_form.css' %}">
+</head>
+<body>
+    <main class="form-page">
+        <header class="form-topbar">
+            <a class="brand form-brand" href="{% url 'employees:dashboard' %}">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+                </span>
+                <span class="brand-name">Employee Management <span>System</span></span>
+            </a>
+            <a class="back-link" href="{% url 'employees:employee-profile' employee.employee_id %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg>
+                Back to profile
+            </a>
+            {% include "employees/_auth_actions.html" %}
+        </header>
+
+        <div class="form-content">
+            <div class="form-intro">
+                <p class="eyebrow">COMPENSATION</p>
+                <h1>Update salary</h1>
+                <p>Update the recorded salary for {{ employee.employee_name }}. Other employee details will remain unchanged.</p>
+            </div>
+
+            <form class="employee-form salary-update-form" method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="form-section-heading">
+                    <span class="form-section-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-15H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </span>
+                    <span><strong>Salary details</strong><small>Employee ID #{{ employee.employee_id }}</small></span>
+                </div>
+
+                <div class="form-grid">
+                    {% for field in form %}
+                    <div class="form-field{% if field.errors %} has-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="required-mark" aria-label="required">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <span class="field-error" role="alert">{{ field.errors|join:", " }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-note">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+                    <span>Only the salary column will be updated.</span>
+                </div>
+
+                <div class="form-actions">
+                    <a class="cancel-button" href="{% url 'employees:employee-profile' employee.employee_id %}">Cancel</a>
+                    <button class="primary-button" type="submit">Save salary</button>
+                </div>
+            </form>
+
+            <p class="form-footer">Employee Management System <span>·</span> Staff-only action</p>
+        </div>
+    </main>
+</body>
+</html>

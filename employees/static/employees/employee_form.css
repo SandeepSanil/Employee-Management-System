@@ -1,0 +1,73 @@
+body { min-height: 100vh; }
+
+.form-page { min-height: 100vh; }
+.form-topbar { display: flex; height: 70px; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 5vw, 72px); border-bottom: 1px solid #e8edf3; background: #fff; }
+.form-brand { color: #23314b; }
+.form-brand .brand-mark { width: 31px; height: 31px; }
+.form-brand .brand-name { color: #23314b; }
+.back-link { display: inline-flex; align-items: center; gap: 7px; color: #778499; font-size: 12px; font-weight: 500; }
+.back-link:hover { color: #4263eb; }
+.back-link svg { width: 16px; height: 16px; transform: rotate(180deg); }
+
+.form-content { width: min(100% - 32px, 770px); margin: 0 auto; padding: 46px 0 30px; }
+.form-intro { margin-bottom: 23px; }
+.form-intro .eyebrow { margin-bottom: 7px; }
+.form-intro h1 { margin: 0 0 8px; color: #1d2b45; font-size: 29px; letter-spacing: -.8px; }
+.form-intro > p:last-child { margin: 0; color: #8793a6; font-size: 12px; line-height: 1.6; }
+.form-intro > p:last-child span { color: #e17672; font-weight: 700; }
+
+.employee-form { padding: 23px 25px 20px; border: 1px solid #e8edf3; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(33,50,82,.04); }
+.form-section-heading { display: flex; align-items: center; gap: 11px; padding-bottom: 18px; border-bottom: 1px solid #eef1f5; }
+.form-section-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 9px; background: #edf1ff; color: #5872e4; }
+.form-section-icon svg { width: 19px; height: 19px; }
+.form-section-heading > span:last-child { display: grid; gap: 4px; }
+.form-section-heading strong { color: #344158; font-size: 12px; font-weight: 650; }
+.form-section-heading small { color: #929cad; font-size: 10px; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 16px; padding: 21px 0; }
+.form-field { display: grid; min-width: 0; align-content: start; gap: 7px; }
+.form-field.field-wide { grid-column: 1 / -1; }
+.form-field label { color: #526078; font-size: 11px; font-weight: 600; }
+.required-mark { padding-left: 2px; color: #df7771; }
+.form-field input, .form-field select { width: 100%; height: 39px; padding: 0 11px; border: 1px solid #e2e7ef; border-radius: 7px; outline: 0; background: #fff; color: #38465d; font-size: 12px; transition: border-color .16s ease, box-shadow .16s ease; }
+.form-field input::placeholder { color: #a7b0bd; }
+.form-field input:focus, .form-field select:focus { border-color: #9aabf3; box-shadow: 0 0 0 3px rgba(66,99,235,.08); }
+.form-field.has-error input, .form-field.has-error select { border-color: #e58b84; }
+.field-error { color: #bd5c56; font-size: 10px; line-height: 1.4; }
+.field-error ul { margin: 0; padding: 0; list-style: none; }
+.form-errors { margin: 16px 0 0; padding: 10px 12px; border: 1px solid #f1d0cd; border-radius: 7px; background: #fff6f5; color: #ae4f48; font-size: 11px; }
+.form-note { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; border-radius: 7px; background: #f5f7fb; color: #8591a4; font-size: 10px; line-height: 1.5; }
+.form-note svg { width: 15px; height: 15px; flex: 0 0 auto; color: #8192d9; }
+.form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; padding-top: 17px; border-top: 1px solid #eef1f5; }
+.cancel-button, .form-actions .primary-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; border-radius: 7px; font-size: 11px; font-weight: 600; }
+.cancel-button { padding: 0 14px; border: 1px solid #e3e8ef; color: #778398; }
+.cancel-button:hover { background: #f7f8fb; }
+.form-actions .primary-button { cursor: pointer; }
+.form-actions .primary-button svg { width: 15px; height: 15px; }
+.form-footer { margin: 19px 0 0; color: #a0a9b6; font-size: 10px; text-align: center; }
+.form-footer span { margin: 0 4px; color: #c2c9d2; }
+.salary-update-form .form-grid { grid-template-columns: minmax(0, 1fr); }
+.salary-update-form .form-field { max-width: 380px; }
+.delete-confirm-card { padding: 24px; border: 1px solid #f0d7d4; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(33,50,82,.04); }
+.delete-warning-icon { display: grid; width: 40px; height: 40px; place-items: center; margin-bottom: 17px; border-radius: 50%; background: #fff0ef; color: #c25f57; font-size: 20px; font-weight: 700; }
+.delete-employee-summary { padding-bottom: 17px; border-bottom: 1px solid #f1e7e5; }
+.delete-employee-summary .eyebrow { margin-bottom: 6px; color: #bd7771; }
+.delete-employee-summary h2 { margin: 0 0 5px; color: #344158; font-size: 18px; }
+.delete-employee-summary > p:last-child { margin: 0; color: #8994a6; font-size: 11px; }
+.delete-warning-copy { margin: 16px 0 0; color: #9a5c57; font-size: 11px; line-height: 1.6; }
+.danger-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #b94f4a; border-radius: 7px; background: #bd5751; color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
+.danger-button:hover { border-color: #a9423d; background: #a9423d; }
+
+@media (max-width: 560px) {
+    .form-topbar { height: 62px; padding: 0 16px; }
+    .form-brand .brand-name { font-size: 14px; }
+    .back-link { font-size: 10px; }
+    .form-content { padding-top: 32px; }
+    .form-intro h1 { font-size: 25px; }
+    .employee-form { padding: 18px 15px 15px; }
+    .form-grid { grid-template-columns: 1fr; gap: 14px; }
+    .form-field.field-wide { grid-column: auto; }
+    .delete-confirm-card { padding: 18px 15px; }
+    .delete-confirm-card .form-actions { align-items: stretch; flex-direction: column-reverse; }
+    .delete-confirm-card .form-actions > * { width: 100%; }
+}

@@ -1,0 +1,129 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Departments | Employee Management System</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/department.css' %}">
+</head>
+<body>
+    <main class="department-page">
+        <header class="department-topbar">
+            <a class="brand department-brand" href="{% url 'employees:dashboard' %}" aria-label="Employee Management System dashboard">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+                </span>
+                <span class="brand-name">Employee Management <span>System</span></span>
+            </a>
+            <div class="department-top-links">
+                <a href="{% url 'employees:dashboard' %}">Dashboard</a>
+                <a class="top-link-active" href="{% url 'employees:department-list' %}">Departments</a>
+                <a href="{% url 'employees:reports' %}">Reports</a>
+                <a class="back-link" href="{% url 'employees:dashboard' %}">Back to overview</a>
+                {% include "employees/_auth_actions.html" %}
+            </div>
+        </header>
+
+        <div class="department-content">
+            {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <section class="department-hero">
+                <div>
+                    <p class="eyebrow">TEAM STRUCTURE</p>
+                    <h1>Departments</h1>
+                    <p class="welcome-copy">See how your people are organized across teams.</p>
+                </div>
+                <a class="primary-button" href="{% url 'employees:department-create' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+                    Add department
+                </a>
+            </section>
+
+            <section class="department-summary" aria-label="Department summary">
+                <div class="summary-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18"/></svg>
+                </div>
+                <div><strong>{{ total_departments }}</strong><span>departments</span></div>
+                <p>Staff can edit departments. Deletion is allowed only when no employees are assigned.</p>
+            </section>
+
+            <section class="department-grid" aria-label="Departments and their employees">
+                {% for department in departments %}
+                <article class="department-card">
+                    <header class="department-card-header">
+                        <span class="department-symbol">{{ department.department_name|slice:":1"|upper }}</span>
+                        <div class="department-card-title">
+                            <h2>{{ department.department_name }}</h2>
+                            <p>{{ department.location|default:"Location not set" }}</p>
+                        </div>
+                        <span class="team-count">{{ department.employee_count }} <small>{% if department.employee_count == 1 %}person{% else %}people{% endif %}</small></span>
+                    </header>
+
+                    <div class="department-meta">
+                        <span>Department head</span>
+                        <strong>{{ department.department_head|default:"Not assigned" }}</strong>
+                    </div>
+
+                    {% if request.user.is_staff %}
+                    <div class="department-actions">
+                        <a class="department-edit-link" href="{% url 'employees:department-edit' department.department_id %}">Edit department</a>
+                        {% if department.employee_count == 0 %}
+                        <a class="department-delete-link" href="{% url 'employees:department-delete' department.department_id %}">Delete</a>
+                        {% else %}
+                        <span class="department-delete-disabled" title="Departments with assigned employees cannot be deleted">Delete unavailable</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="team-list-heading">
+                        <span>TEAM MEMBERS</span>
+                        <span>{{ department.employee_count }}</span>
+                    </div>
+                    <div class="team-list">
+                        {% for employee in department.employees_set.all %}
+                        <div class="team-member">
+                            <span class="avatar team-avatar">{{ employee.employee_name|slice:":1"|upper }}</span>
+                            <span class="team-member-info">
+                                <strong><a href="{% url 'employees:employee-profile' employee.employee_id %}">{{ employee.employee_name }}</a></strong>
+                                <small>{{ employee.job_title|default:"Role not specified" }}</small>
+                            </span>
+                            {% if employee.employee_status|lower == "active" %}
+                            <span class="status-pill status-active"><span></span>Active</span>
+                            {% elif employee.employee_status|lower == "inactive" %}
+                            <span class="status-pill status-inactive"><span></span>Inactive</span>
+                            {% else %}
+                            <span class="status-pill status-unknown"><span></span>{{ employee.employee_status|default:"Unknown" }}</span>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <p class="team-empty">No employees are assigned to this department yet.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+                {% empty %}
+                <div class="department-empty">
+                    <strong>No departments found</strong>
+                    <p>Add a department to start organizing your team.</p>
+                    <a class="primary-button" href="{% url 'employees:department-create' %}">Add department</a>
+                </div>
+                {% endfor %}
+            </section>
+
+            <footer class="department-footer">
+                <span>Employee Management System</span>
+                <span>Department edits and deletions are restricted to staff; only empty departments can be deleted.</span>
+                <a href="{% url 'employees:dashboard' %}">Return to dashboard</a>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>

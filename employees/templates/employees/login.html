@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Sign in | Employee Management System</title>
+    <link rel="stylesheet" href="{% static 'employees/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'employees/auth.css' %}">
+</head>
+<body>
+    <main class="login-page">
+        <a class="brand login-brand" href="{% url 'employees:login' %}" aria-label="Employee Management System sign in">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3.1"/></svg>
+            </span>
+            <span class="brand-name">Employee Management <span>System</span></span>
+        </a>
+
+        <section class="login-card">
+            <div class="login-heading">
+                <span class="login-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+                </span>
+                <p class="eyebrow">EMPLOYEE MANAGEMENT SYSTEM</p>
+                <h1>Welcome back</h1>
+                <p>Sign in to access your employee workspace.</p>
+            </div>
+
+            <form class="login-form" method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="login-error" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="login-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<span class="login-field-error">{{ form.username.errors|join:", " }}</span>{% endif %}
+                </div>
+                <div class="login-field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<span class="login-field-error">{{ form.password.errors|join:", " }}</span>{% endif %}
+                </div>
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <button class="primary-button login-submit" type="submit">Sign in</button>
+            </form>
+
+            <p class="login-footer">Access is limited to authorized workspace users.</p>
+        </section>
+    </main>
+</body>
+</html>
